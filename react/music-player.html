@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a0a3e 100%);
+            color: #e0e0e0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: rgba(20, 20, 40, 0.6);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(100, 200, 255, 0.2);
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            padding: 0 2rem;
+            margin-bottom: 3rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #64c8ff, #ff006e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(100, 200, 255, 0.5);
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+        }
+
+        .nav-title {
+            padding: 0 2rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #64c8ff;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-bottom: 1rem;
+        }
+
+        .nav-item {
+            padding: 0.75rem 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            color: #64c8ff;
+            background: rgba(100, 200, 255, 0.1);
+            border-left-color: #64c8ff;
+            text-shadow: 0 0 10px rgba(100, 200, 255, 0.5);
+        }
+
+        .nav-item.active {
+            color: #64c8ff;
+            border-left-color: #ff006e;
+            background: rgba(255, 0, 110, 0.1);
+        }
+
+        /* Main Container */
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .main-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .main-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .main-content::-webkit-scrollbar-thumb {
+            background: rgba(100, 200, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .main-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 200, 255, 0.5);
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #64c8ff;
+            text-shadow: 0 0 20px rgba(100, 200, 255, 0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        /* Album Grid */
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .album-card {
+            background: rgba(30, 30, 60, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .album-card:hover {
+            transform: translateY(-8px);
+            background: rgba(30, 30, 60, 0.8);
+            border-color: rgba(100, 200, 255, 0.5);
+            box-shadow: 0 12px 40px rgba(100, 200, 255, 0.3),
+                        inset 0 0 30px rgba(100, 200, 255, 0.1);
+        }
+
+        .album-image {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, #64c8ff, #ff006e);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            transition: all 0.3s ease;
+        }
+
+        .album-card:hover .album-image {
+            box-shadow: 0 0 30px rgba(100, 200, 255, 0.6),
+                        0 0 60px rgba(255, 0, 110, 0.3);
+            transform: scale(1.05);
+        }
+
+        .album-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #e0e0e0;
+            margin-bottom: 0.3rem;
+        }
+
+        .album-artist {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        /* Control Bar */
+        .control-bar {
+            background: rgba(20, 20, 40, 0.8);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(100, 200, 255, 0.2);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .player-image {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #64c8ff, #ff006e);
+            border-radius: 6px;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(100, 200, 255, 0.4);
+        }
+
+        .player-text h3 {
+            font-size: 0.95rem;
+            color: #e0e0e0;
+            margin-bottom: 0.2rem;
+        }
+
+        .player-text p {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .time {
+            font-size: 0.8rem;
+            color: #888;
+            min-width: 40px;
+        }
+
+        .progress-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(100, 200, 255, 0.2);
+            border-radius: 2px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .progress-bar:hover {
+            height: 6px;
+            background: rgba(100, 200, 255, 0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #64c8ff, #ff006e);
+            width: 0%;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 10px rgba(100, 200, 255, 0.6);
+        }
+
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(100, 200, 255, 0.15);
+            color: #64c8ff;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+        }
+
+        .btn:hover {
+            background: rgba(100, 200, 255, 0.3);
+            box-shadow: 0 0 20px rgba(100, 200, 255, 0.5),
+                        inset 0 0 20px rgba(100, 200, 255, 0.1);
+            transform: scale(1.1);
+        }
+
+        .btn-play {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.3), rgba(255, 0, 110, 0.3));
+            border: 1px solid rgba(100, 200, 255, 0.5);
+        }
+
+        .btn-play:hover {
+            box-shadow: 0 0 30px rgba(100, 200, 255, 0.6),
+                        inset 0 0 30px rgba(100, 200, 255, 0.2);
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.5), rgba(255, 0, 110, 0.5));
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 1rem;
+                flex-direction: row;
+                align-items: center;
+                gap: 2rem;
+                border-right: none;
+                border-bottom: 1px solid rgba(100, 200, 255, 0.2);
+                height: auto;
+            }
+
+            .logo {
+                margin-bottom: 0;
+            }
+
+            .nav-section {
+                display: flex;
+                gap: 1rem;
+                padding: 0;
+            }
+
+            .nav-title {
+                display: none;
+            }
+
+            .album-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 1rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">♪ MusicBox</div>
+        <div class="nav-section">
+            <div class="nav-title">Menu</div>
+            <div class="nav-item active">🏠 Home</div>
+            <div class="nav-item">🔍 Search</div>
+            <div class="nav-item">📚 Library</div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Recently Played</h1>
+                <p>Your favorite tracks and albums</p>
+            </div>
+
+            <div class="album-grid">
+                <div class="album-card">
+                    <div class="album-image">🎵</div>
+                    <div class="album-title">Midnight Echo</div>
+                    <div class="album-artist">Luna Sky</div>
+                </div>
+                <div class="album-card">
+                    <div class="album-image">🎶</div>
+                    <div class="album-title">Neon Dreams</div>
+                    <div class="album-artist">Cyber Beats</div>
+                </div>
+                <div class="album-card">
+                    <div class="album-image">🎼</div>
+                    <div class="album-title">Digital Soul</div>
+                    <div class="album-artist">Synth Wave</div>
+                </div>
+                <div class="album-card">
+                    <div class="album-image">🎹</div>
+                    <div class="album-title">Electric Horizon</div>
+                    <div class="album-artist">Future Sync</div>
+                </div>
+                <div class="album-card">
+                    <div class="album-image">🎸</div>
+                    <div class="album-title">Shadow Pulse</div>
+                    <div class="album-artist">Dark Wave</div>
+                </div>
+                <div class="album-card">
+                    <div class="album-image">🥁</div>
+                    <div class="album-title">Cosmic Flow</div>
+                    <div class="album-artist">Star Cadence</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Bar -->
+        <div class="control-bar">
+            <div class="player-info">
+                <div class="player-image"></div>
+                <div class="player-text">
+                    <h3 id="song-title">Midnight Echo</h3>
+                    <p id="song-artist">Luna Sky</p>
+                </div>
+            </div>
+
+            <div class="player-controls">
+                <span class="time"><span id="current-time">0:00</span> / <span id="duration">3:45</span></span>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-buttons">
+                <button class="btn">⏮</button>
+                <button class="btn btn-play" id="play-btn">▶</button>
+                <button class="btn">⏭</button>
+                <button class="btn">🔁</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Player State
+        const player = {
+            isPlaying: false,
+            currentTime: 0,
+            duration: 225, // 3:45 in seconds
+            animationId: null
+        };
+
+        const playBtn = document.getElementById('play-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressFill = document.getElementById('progress-fill');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+
+        // Format time (mm:ss)
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const percentage = (player.currentTime / player.duration) * 100;
+            progressFill.style.width = percentage + '%';
+            currentTimeEl.textContent = formatTime(player.currentTime);
+
+            if (player.isPlaying && player.currentTime < player.duration) {
+                player.currentTime += 0.016; // ~60fps
+                player.animationId = requestAnimationFrame(updateProgress);
+            }
+        }
+
+        // Play function
+        function play() {
+            player.isPlaying = true;
+            playBtn.textContent = '⏸';
+            updateProgress();
+        }
+
+        // Pause function
+        function pause() {
+            player.isPlaying = false;
+            playBtn.textContent = '▶';
+            if (player.animationId) {
+                cancelAnimationFrame(player.animationId);
+            }
+        }
+
+        // Play/Pause toggle
+        playBtn.addEventListener('click', () => {
+            if (player.isPlaying) {
+                pause();
+            } else {
+                play();
+            }
+        });
+
+        // Progress bar click
+        progressBar.addEventListener('click', (e) => {
+            const rect = progressBar.getBoundingClientRect();
+            const percentage = (e.clientX - rect.left) / rect.width;
+            player.currentTime = percentage * player.duration;
+            updateProgress();
+        });
+
+        // Album card click - change song
+        const albumCards = document.querySelectorAll('.album-card');
+        albumCards.forEach((card, index) => {
+            card.addEventListener('click', () => {
+                const title = card.querySelector('.album-title').textContent;
+                const artist = card.querySelector('.album-artist').textContent;
+                document.getElementById('song-title').textContent = title;
+                document.getElementById('song-artist').textContent = artist;
+                player.currentTime = 0;
+                pause();
+                updateProgress();
+            });
+        });
+
+        // Nav items
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                navItems.forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
